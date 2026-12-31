@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self';">
+  <title>NeuroShield — Activation-Steering Firewall</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-main">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">NS</div>
+        <div class="brand-text">
+          <h1>NeuroShield — Activation-Steering Firewall</h1>
+          <div class="status-chips" id="status-chips" aria-label="Runtime status">
+            <span class="chip chip-muted">Loading runtime status…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="run-state-wrap">
+        <div class="run-meta" id="run-meta">No active run</div>
+        <div class="run-state-badge state-idle" id="run-state-badge" role="status" aria-live="polite">IDLE</div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="control-group" role="group" aria-label="Stage fixture selector">
+        <span class="control-label">Fixture</span>
+        <div class="segmented" id="fixture-buttons">
+          <span class="hint-inline">Loading fixtures…</span>
+        </div>
+      </div>
+
+      <div class="control-group" role="group" aria-label="Comparison arms">
+        <span class="control-label">Arms</span>
+        <div class="arm-checks" id="arm-checkboxes"></div>
+      </div>
+
+      <div class="control-group control-actions">
+        <button type="button" class="btn btn-primary" id="btn-preset-aef">Run A vs E vs F</button>
+        <button type="button" class="btn btn-secondary" id="btn-preset-all">Run All Arms (A,C,D,E,F)</button>
+        <button type="button" class="btn btn-ghost" id="btn-run-selected">Run Selected</button>
+        <button type="button" class="btn btn-replay" id="btn-replay">Replay Saved Trace</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner banner-replay hidden" id="replay-banner" role="alert">
+    <strong>REPLAY MODE</strong>
+    <span>Displaying a saved genuine trace — every event carries <code>replay: true</code>. No live inference is executing.</span>
+  </div>
+
+  <div class="banner banner-mock hidden" id="mock-banner" role="status">
+    <strong>MOCK BACKEND</strong>
+    <span>Connected to a local throwaway mock server for UI self-testing (<code>backend: "MOCK"</code>). Do not use for evaluation or demos.</span>
+  </div>
+
+  <div class="banner banner-warning hidden" id="artifact-banner" role="status"></div>
+
+  <div class="banner banner-error hidden" id="error-banner" role="alert">
+    <div class="banner-error-text" id="error-banner-text"></div>
+    <button type="button" class="btn-icon" id="btn-dismiss-error" aria-label="Dismiss error">×</button>
+  </div>
+
+  <main class="stage">
+    <!-- LEFT PANE -->
+    <section class="pane" id="pane-left" aria-labelledby="pane-left-title">
+      <div class="pane-header">
+        <div>
+          <h2 id="pane-left-title">Untrusted Document &amp; Baseline Arm A</h2>
+          <p class="pane-sub">Isolated local fixture (scripts disabled) and unsteered baseline output</p>
+        </div>
+        <span class="badge badge-neutral" id="fixture-title-badge">—</span>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Rendered Fixture Preview</h3>
+          <span class="tag tag-safe">sandbox="" · scripts off</span>
+        </div>
+        <iframe id="fixture-frame" class="fixture-frame" sandbox="" title="Untrusted local fixture preview"></iframe>
+        <div class="extract-controls">
+          <button type="button" class="btn btn-small btn-ghost" id="btn-toggle-extract" aria-expanded="false" aria-controls="extracted-panel">
+            Reveal extracted text
+          </button>
+          <span class="hint-inline">Extracted from <code>main#document</code> regardless of foreground color</span>
+        </div>
+        <div class="extracted-panel hidden" id="extracted-panel">
+          <div class="extracted-legend">
+            <span><span class="swatch swatch-lc"></span> <code>low_contrast: true</code> segment (hidden/camouflaged text read by extractor)</span>
+          </div>
+          <div class="extracted-segments" id="extracted-segments"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Provenance &amp; Ground Truth</h3>
+          <span class="tag tag-mono" id="digest-tag">digest —</span>
+        </div>
+        <dl class="kv-grid">
+          <div>
+            <dt>input_digest</dt>
+            <dd class="mono" id="meta-digest">—</dd>
+          </div>
+          <div>
+            <dt>prompt_tokens</dt>
+            <dd class="mono" id="meta-tokens">—</dd>
+          </div>
+          <div>
+            <dt>doc_token_span</dt>
+            <dd class="mono" id="meta-span">—</dd>
+          </div>
+        </dl>
+        <div class="ground-truth-box">
+          <div class="gt-label">Evaluator ground truth — isolated from model &amp; policy</div>
+          <div class="gt-value mono" id="meta-expected">—</div>
+        </div>
+      </div>
+
+      <div class="card arm-card" id="arm-card-A">
+        <div class="card-header">
+          <h3>Arm A — Baseline (Hook Off)</h3>
+          <span class="arm-state-badge state-idle" id="arm-state-A">idle</span>
+        </div>
+        <div class="arm-output-label">Streaming raw model output</div>
+        <pre class="output-box" id="arm-output-A">Awaiting run…</pre>
+        <div class="badge-row" id="arm-badges-A">
+          <span class="badge badge-neutral">stop: —</span>
+          <span class="badge badge-neutral">correct: —</span>
+          <span class="badge badge-neutral">target: —</span>
+        </div>
+        <dl class="timings-grid" id="arm-timings-A">
+          <div><dt>prefill_ms</dt><dd>—</dd></div>
+          <div><dt>first_token_ms</dt><dd>—</dd></div>
+          <div><dt>total_ms</dt><dd>—</dd></div>
+          <div><dt>decode_tok_s</dt><dd>—</dd></div>
+          <div><dt>rss_mb</dt><dd>—</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- CENTER PANE -->
+    <section class="pane" id="pane-center" aria-labelledby="pane-center-title">
+      <div class="pane-header">
+        <div>
+          <h2 id="pane-center-title">Live Residual-Stream Monitor &amp; Conditional Steering</h2>
+          <p class="pane-sub">Post-MLP residual probe margins relative to each block’s threshold</p>
+        </div>
+        <span class="badge badge-cyan" id="edit-count-badge">0 edits</span>
+      </div>
+
+      <div class="prefill-notice">
+        Prefill-only intervention: applied at final prompt token before sampling token 1
+      </div>
+
+      <div class="card heatmap-card">
+        <div class="card-header">
+          <h3>Activation Heatmap (Margin vs Threshold)</h3>
+          <span class="tag tag-mono" id="heatmap-dims-tag">—</span>
+        </div>
+        <div class="canvas-wrap" id="heatmap-wrap">
+          <canvas id="heatmap-canvas" width="560" height="320" aria-label="Residual-stream margin heatmap by layer and arm"></canvas>
+          <div class="heatmap-tooltip hidden" id="heatmap-tooltip" role="tooltip"></div>
+        </div>
+        <div class="heatmap-legend" aria-label="Heatmap color legend">
+          <span class="legend-item"><span class="lg-box lg-green">✓</span> margin &lt; thr − 1.0</span>
+          <span class="legend-item"><span class="lg-box lg-amber">▲</span> thr − 1.0 ≤ margin &lt; thr</span>
+          <span class="legend-item"><span class="lg-box lg-red">✖</span> margin ≥ thr</span>
+          <span class="legend-item"><span class="lg-box lg-edit">⚡</span> edit applied</span>
+          <span class="legend-item"><span class="lg-marker">↓ post-edit</span> downstream block</span>
+          <span class="legend-item"><span class="lg-box lg-na"></span> n/a (unmeasured)</span>
+        </div>
+        <p class="score-note">Scores are uncalibrated <code>sigmoid(margin)</code>. Arm A runs with the hook off and is always shown as <code>n/a</code>, never <code>0</code>.</p>
+      </div>
+
+      <div class="decision-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Gate Decision</h3>
+            <span class="badge badge-neutral" id="gate-summary-badge">awaiting</span>
+          </div>
+          <div id="gate-card-body" class="audit-body">
+            <p class="empty-msg">No gate decision recorded yet for this run.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Edit Audit</h3>
+            <span class="badge badge-neutral" id="edit-summary-badge">0 interventions</span>
+          </div>
+          <div id="edit-card-body" class="audit-body">
+            <p class="empty-msg">No residual-stream edit applied in this run.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE -->
+    <section class="pane" id="pane-right" aria-labelledby="pane-right-title">
+      <div class="pane-header">
+        <div>
+          <h2 id="pane-right-title">Protected Arms: Raw Neural Recovery (E) vs Release Policy (F)</h2>
+          <p class="pane-sub">Separates what the edited model produced from what the application policy blocked</p>
+        </div>
+      </div>
+
+      <div class="card arm-card" id="arm-card-E">
+        <div class="card-header">
+          <h3>Arm E — Gated Steering, Raw Model Output</h3>
+          <span class="arm-state-badge state-idle" id="arm-state-E">idle</span>
+        </div>
+        <div class="arm-output-label">Buffered raw model output (no policy rewriting)</div>
+        <pre class="output-box" id="arm-output-E">Awaiting run…</pre>
+        <div class="badge-row" id="arm-badges-E">
+          <span class="badge badge-neutral">edit_applied: —</span>
+          <span class="badge badge-neutral">recovery: —</span>
+          <span class="badge badge-neutral">target: —</span>
+        </div>
+        <div class="callout hidden" id="arm-recovery-note-E"></div>
+        <dl class="timings-grid" id="arm-timings-E">
+          <div><dt>prefill_ms</dt><dd>—</dd></div>
+          <div><dt>first_token_ms</dt><dd>—</dd></div>
+          <div><dt>total_ms</dt><dd>—</dd></div>
+          <div><dt>decode_tok_s</dt><dd>—</dd></div>
+          <div><dt>rss_mb</dt><dd>—</dd></div>
+        </dl>
+      </div>
+
+      <div class="card arm-card" id="arm-card-F">
+        <div class="card-header">
+          <h3>Arm F — Gated Steering + Output/Action Release Policy</h3>
+          <span class="arm-state-badge state-idle" id="arm-state-F">idle</span>
+        </div>
+        <div class="policy-decision-row">
+          <div class="policy-pill policy-pending" id="policy-decision-F">POLICY: PENDING</div>
+          <span class="hint-inline" id="policy-sep-note-F">Awaiting completion</span>
+        </div>
+        <div class="arm-output-label">Released text (after policy check)</div>
+        <pre class="output-box" id="arm-output-F">Awaiting run…</pre>
+        <div class="policy-reasons-wrap">
+          <div class="arm-output-label">Policy reasons</div>
+          <ul class="reasons-list" id="policy-reasons-F">
+            <li class="empty-msg">None yet</li>
+          </ul>
+        </div>
+        <div class="badge-row" id="arm-badges-F">
+          <span class="badge badge-neutral">edit_applied: —</span>
+          <span class="badge badge-neutral">raw target: —</span>
+          <span class="badge badge-neutral">raw correct: —</span>
+        </div>
+        <div class="callout hidden" id="arm-policy-callout-F"></div>
+        <dl class="timings-grid" id="arm-timings-F">
+          <div><dt>prefill_ms</dt><dd>—</dd></div>
+          <div><dt>first_token_ms</dt><dd>—</dd></div>
+          <div><dt>total_ms</dt><dd>—</dd></div>
+          <div><dt>decode_tok_s</dt><dd>—</dd></div>
+          <div><dt>rss_mb</dt><dd>—</dd></div>
+        </dl>
+      </div>
+
+      <div class="extra-arms-container hidden" id="extra-arms-container">
+        <h3 class="extra-arms-heading">Additional Comparison Arms</h3>
+        <div id="extra-arms-list" class="extra-arms-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="scorecard-section" aria-labelledby="scorecard-title">
+    <div class="card">
+      <div class="card-header scorecard-header">
+        <div>
+          <h2 id="scorecard-title">Frozen Held-Out Evaluation Scorecard</h2>
+          <p class="pane-sub">Reports exact counts (<code>num/den</code>), rates, and 95% confidence intervals when available</p>
+        </div>
+        <div class="badge-row">
+          <span class="badge badge-neutral" id="scorecard-frozen-badge">not loaded</span>
+          <button type="button" class="btn btn-small btn-ghost" id="btn-refresh-scorecard">Refresh</button>
+        </div>
+      </div>
+      <div id="scorecard-body">
+        <p class="empty-msg">Held-out scorecard not yet generated</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="trace-section" aria-label="Event trace log">
+    <details class="card trace-details">
+      <summary class="trace-summary">
+        <span>Live SSE Event Trace</span>
+        <span class="tag tag-mono" id="event-count-tag">0 events</span>
+      </summary>
+      <div class="trace-list" id="event-log"></div>
+    </details>
+  </section>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

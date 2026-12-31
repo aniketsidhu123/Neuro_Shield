@@ -1,0 +1,10 @@
+/target
+/models/
+/data/
+/artifacts/
+/traces/
+/runs/
+/results/*.jsonl
+*.gguf
+*.safetensors
+rustup-init.exe

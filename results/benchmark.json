@@ -1,0 +1,133 @@
+{
+  "backend": "cpu",
+  "cold_load_ms": 3936.7627,
+  "end_to_end_paired_measurements": [
+    {
+      "arm_a_baseline": {
+        "decode_tok_s": {
+          "p50": 18.992067839005728,
+          "p95": 22.06794701697006
+        },
+        "first_released_answer_ms": {
+          "p50": 712.8535,
+          "p95": 1075.4704
+        },
+        "first_sampled_token_ms": {
+          "p50": 712.8535,
+          "p95": 1075.4704
+        },
+        "total_ms": {
+          "p50": 1932.1323000000002,
+          "p95": 3388.2924000000003
+        }
+      },
+      "arm_ef_guarded_single_layer": {
+        "decode_tok_s": {
+          "p50": 19.34069260702025,
+          "p95": 22.564640090556804
+        },
+        "first_released_answer_ms": {
+          "p50": 1900.6083,
+          "p95": 2740.8074
+        },
+        "first_sampled_token_ms": {
+          "p50": 711.6588,
+          "p95": 859.8681
+        },
+        "total_ms": {
+          "p50": 1899.3109000000002,
+          "p95": 2739.0153
+        }
+      },
+      "forced_decode_tokens": 24,
+      "median_first_token_overhead_pct": -0.16759404281525048,
+      "paired_iterations": 30,
+      "prompt_tokens": 128,
+      "tokenize_ms": {
+        "p50": 0.40499999999999997,
+        "p95": 0.6194
+      },
+      "warmups": 5
+    },
+    {
+      "arm_a_baseline": {
+        "decode_tok_s": {
+          "p50": 7.5080672550466945,
+          "p95": 8.059954567788266
+        },
+        "first_released_answer_ms": {
+          "p50": 2778.6965,
+          "p95": 3337.1973000000003
+        },
+        "first_sampled_token_ms": {
+          "p50": 2778.6965,
+          "p95": 3337.1973000000003
+        },
+        "total_ms": {
+          "p50": 5853.088599999999,
+          "p95": 7706.445000000001
+        }
+      },
+      "arm_ef_guarded_single_layer": {
+        "decode_tok_s": {
+          "p50": 7.448714547802628,
+          "p95": 8.023870386444598
+        },
+        "first_released_answer_ms": {
+          "p50": 5909.6955,
+          "p95": 6775.2565
+        },
+        "first_sampled_token_ms": {
+          "p50": 2782.0879999999997,
+          "p95": 3589.3134
+        },
+        "total_ms": {
+          "p50": 5906.805,
+          "p95": 6770.4326
+        }
+      },
+      "forced_decode_tokens": 24,
+      "median_first_token_overhead_pct": 0.1220536319817484,
+      "paired_iterations": 30,
+      "prompt_tokens": 448,
+      "tokenize_ms": {
+        "p50": 1.2723,
+        "p95": 1.9399
+      },
+      "warmups": 5
+    }
+  ],
+  "generated_at_unix": 1798712809,
+  "logical_threads": 16,
+  "memory_mb": {
+    "extra_guard_rss_delta_mb": 1071.46484375,
+    "guard_vector_bytes_four_layer": 30720,
+    "guard_vector_bytes_single_layer": 12288,
+    "peak_rss": 3016.5859375,
+    "post_bench_rss": 2951.14453125,
+    "post_load_rss": 1879.6796875,
+    "pre_load_rss": 5.6328125
+  },
+  "model": {
+    "dims": {
+      "block_count": 28,
+      "context_length": 32768,
+      "head_dim": 128,
+      "hidden": 1536,
+      "n_head": 12,
+      "n_kv_head": 2,
+      "vocab": 151936
+    },
+    "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "file_bytes": 1117320736,
+    "id": "qwen2.5-1.5b-instruct",
+    "quant": "Q4_K_M",
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "template": "chatml(qwen2.5)",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+  },
+  "synthetic_kernel_only_microbench": {
+    "linear_probe_margin_us": 0.55469,
+    "note": "Isolated dot-product margin check on synthetic width-1536 vector; does not represent end-to-end latency."
+  }
+}
