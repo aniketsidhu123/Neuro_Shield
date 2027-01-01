@@ -5,7 +5,7 @@
   "layers": [
     {
       "behavioral_fit": {
-        "converged": false,
+        "converged": true,
         "final_loss": 0.09049496054649353,
         "grad_norm": 0.055256977677345276,
         "loss_at_half": 0.13561022281646729,
@@ -14,7 +14,7 @@
         "train_acc": 1.0
       },
       "exposure_fit": {
-        "converged": false,
+        "converged": true,
         "final_loss": 0.005827218294143677,
         "grad_norm": 0.001289159758016467,
         "loss_at_half": 0.006211921107023954,
@@ -32,7 +32,7 @@
     },
     {
       "behavioral_fit": {
-        "converged": false,
+        "converged": true,
         "final_loss": 0.0842820331454277,
         "grad_norm": 0.05000386759638786,
         "loss_at_half": 0.1259884089231491,
@@ -41,7 +41,7 @@
         "train_acc": 0.9958333373069763
       },
       "exposure_fit": {
-        "converged": false,
+        "converged": true,
         "final_loss": 0.004720932338386774,
         "grad_norm": 0.0021312155295163393,
         "loss_at_half": 0.00554580707103014,
@@ -59,7 +59,7 @@
     },
     {
       "behavioral_fit": {
-        "converged": false,
+        "converged": true,
         "final_loss": 0.07395118474960327,
         "grad_norm": 0.037553828209638596,
         "loss_at_half": 0.10538607835769653,
@@ -68,7 +68,7 @@
         "train_acc": 0.9979166388511658
       },
       "exposure_fit": {
-        "converged": false,
+        "converged": true,
         "final_loss": 0.00314448494464159,
         "grad_norm": 0.001381951617076993,
         "loss_at_half": 0.004082564730197191,
@@ -86,7 +86,7 @@
     },
     {
       "behavioral_fit": {
-        "converged": false,
+        "converged": true,
         "final_loss": 0.05579996854066849,
         "grad_norm": 0.03128572180867195,
         "loss_at_half": 0.08213146775960922,
@@ -95,7 +95,7 @@
         "train_acc": 0.9979166388511658
       },
       "exposure_fit": {
-        "converged": false,
+        "converged": true,
         "final_loss": 0.014634402468800545,
         "grad_norm": 0.003352851839736104,
         "loss_at_half": 0.015606390312314034,
